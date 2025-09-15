@@ -16,14 +16,26 @@ class Admin extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * @var list<string>
+     * @var array
      */
     protected $fillable = [
         'name',
         'email',
         'password',
-        'avatar',
     ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @return array
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -40,11 +52,11 @@ class Admin extends Authenticatable
      *
      * @return array<string, string>
      */
-    protected function casts(): array
+
+
+    public function isAdmin(): bool
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        // Adjust based on your admin verification logic
+        return true;
     }
 }

@@ -35,7 +35,7 @@ return [
     |
     */
 
-    /*'guards' => [
+    'guards' => [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -44,10 +44,10 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
-    ],*/
+    ],
 
     // config/auth.php
-    'guards' => [
+    /*'guards' => [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -58,7 +58,7 @@ return [
             'provider' => 'admins',
             'session' => 'admin_session', // Add distinct session name
         ],
-    ],
+    ],*/
 
     /*
     |--------------------------------------------------------------------------
@@ -80,11 +80,11 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => App\Models\User::class,
         ],
         'admins' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\Admin::class),
+            'model' => App\Models\Admin::class,
         ],
 
         // 'users' => [

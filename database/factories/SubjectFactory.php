@@ -17,7 +17,9 @@ class SubjectFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'subject_code' => $this->faker->unique()->regexify('[A-Z]{3}[0-9]{3}'),
+            'subject_name' => $this->faker->words(3, true),
+            'units' => $this->faker->numberBetween(1, 5),
         ];
     }
 }

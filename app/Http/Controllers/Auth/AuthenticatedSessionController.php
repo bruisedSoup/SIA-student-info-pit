@@ -24,11 +24,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
-
+        $guard = $request->authenticate(); // This now returns 'admin' or 'web'
+    
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return $guard === 'admin' 
+            ? redirect()->intended(route('admin.dashboard'))
+            : redirect()->intended(route('dashboard'));
     }
 
     /**
@@ -37,6 +39,7 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
+        Auth::guard('admin')->logout();
 
         $request->session()->invalidate();
 

@@ -22,7 +22,7 @@ class StudentController extends Controller
                         ->orWhere('student_id', 'like', "%{$search}%");
         })->orderBy('id', 'asc')->paginate(10); // Pagination
 
-        return view('students.index', compact('students', 'search'));
+        return view('admin.students.index', compact('students', 'search'));
     }
 
 
@@ -31,7 +31,7 @@ class StudentController extends Controller
      */
     public function create()
     {
-        return view('students.create');
+        return view('admin.students.create');
     }
 
     /**
@@ -52,7 +52,7 @@ class StudentController extends Controller
 
         Student::create($validated);
 
-        return redirect()->route('students.index')->with('success', 'Student added successfully!');
+        return redirect()->route('admin.students.index')->with('success', 'Student added successfully!');
     }
 
     /**
@@ -68,7 +68,7 @@ class StudentController extends Controller
      */
     public function edit(Student $student)
     {
-        return view('students.edit', compact('student'));
+        return view('admin.students.edit', compact('student'));
     }
 
     /**
@@ -89,7 +89,7 @@ class StudentController extends Controller
 
         $student->update($validated);
 
-        return redirect()->route('students.index')->with('success', 'Student updated successfully!');
+        return redirect()->route('admin.students.index')->with('success', 'Student updated successfully!');
     }
 
     /**
@@ -98,13 +98,13 @@ class StudentController extends Controller
     public function destroy(Student $student)
     {
         $student->delete();
-        return redirect()->route('students.index')->with('success', 'Student deleted successfully!');
+        return redirect()->route('admin.students.index')->with('success', 'Student deleted successfully!');
     }
 
     public function exportPDF()
     {
         $students = Student::all();
-        $pdf = Pdf::loadView('students.pdf', compact('students'));
+        $pdf = Pdf::loadView('admin.students.pdf', compact('students'));
         return $pdf->download('students-list.pdf');
     }
 }

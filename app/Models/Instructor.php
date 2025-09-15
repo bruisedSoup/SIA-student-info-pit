@@ -32,4 +32,9 @@ class Instructor extends Model
                    ->withPivot(['semester', 'school_year']);
     }
 
+    public function getFullNameAttribute()
+    {
+        return $this->firstname . ' ' . $this->lastname;
+    }
+
 }

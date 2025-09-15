@@ -4,7 +4,7 @@ import forms from '@tailwindcss/forms';
 /** @type {import('tailwindcss').Config} */
 
 module.exports = {
-    darkMode: false,
+    
     content: [
         './resources/**/*.blade.php',
         './resources/**/*.js',

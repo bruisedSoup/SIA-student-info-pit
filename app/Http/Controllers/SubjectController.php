@@ -4,15 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Subject;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class SubjectController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $subjects = Subject::all();
+        //$subjects = Subject::all();
+        $search = $request->input('search');
+        $subjects = Subject::when($search, function ($query, $search) {
+                return $query->where('subject_code', 'like', "%{$search}%")
+                            ->orWhere('subject_name', 'like', "%{$search}%")
+                            ->orWhere('units', 'like', "%{$search}%");
+            })
+            ->orderBy('subject_code')
+            ->paginate(10);
+
         return view('subjects.index', compact('subjects'));
     }
 
@@ -79,5 +89,12 @@ class SubjectController extends Controller
     {
         $subject->delete();
         return redirect()->route('subjects.index')->with('success', 'Subject deleted successfully!');
+    }
+
+    public function exportPDF()
+    {
+        $subjects = Subject::all();
+        $pdf = Pdf::loadView('subjects.pdf', compact('subjects'));
+        return $pdf->download('subjects-list.pdf');
     }
 }

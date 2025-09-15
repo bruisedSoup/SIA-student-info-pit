@@ -2,10 +2,10 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Edit Load') }}
+                {{ __('Edit Teaching Load') }}
             </h2>
             <a href="{{ route('loads.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
-                Back
+                Back to List
             </a>
         </div>
     </x-slot>
@@ -29,47 +29,61 @@
                         @csrf
                         @method('PUT')
 
-                        <!-- Instructor -->
-                        <div class="mb-4">
-                            <x-input-label for="instructor_id" :value="__('Instructor')" />
-                            <select id="instructor_id" name="instructor_id" class="mt-1 block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                @foreach ($instructors as $instructor)
-                                    <option value="{{ $instructor->id }}" {{ old('instructor_id', $load->instructor_id) == $instructor->id ? 'selected' : '' }}>
-                                        {{ $instructor->full_name }} 
-                                    </option>
-                                @endforeach
-                            </select>
-                            <x-input-error :messages="$errors->get('instructor_id')" class="mt-2" />
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Instructor Dropdown -->
+                            <div class="mb-4">
+                                <x-input-label for="instructor_id" :value="__('Instructor')" />
+                                <select name="instructor_id" id="instructor_id" class="mt-1 block w-full rounded-md shadow-sm border-gray-300 text-gray-900 dark:text-white bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    <option value="">Select Instructor</option>
+                                    @foreach($instructors as $instructor)
+                                        <option value="{{ $instructor->instructor_id }}" {{ old('instructor_id', $load->instructor_id) == $instructor->instructor_id ? 'selected' : '' }}>
+                                            {{ $instructor->full_name }} ({{ $instructor->department }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <x-input-error :messages="$errors->get('instructor_id')" class="mt-2" />
+                            </div>
+
+                            <!-- Subject Dropdown -->
+                            <div class="mb-4">
+                                <x-input-label for="subject_code" :value="__('Subject')" />
+                                <select name="subject_code" id="subject_code" class="mt-1 block w-full rounded-md shadow-sm border-gray-300 text-gray-900 dark:text-white bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    <option value="">Select Subject</option>
+                                    @foreach($subjects as $subject)
+                                        <option value="{{ $subject->subject_code }}" {{ old('subject_code', $load->subject_code) == $subject->subject_code ? 'selected' : '' }}>
+                                            {{ $subject->subject_code }} - {{ $subject->subject_name }} ({{ $subject->units }} units)
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <x-input-error :messages="$errors->get('subject_code')" class="mt-2" />
+                            </div>
+
+                            <!-- Semester Dropdown -->
+                            <div class="mb-4">
+                                <x-input-label for="semester" :value="__('Semester')" />
+                                <select name="semester" id="semester" class="mt-1 block w-full rounded-md shadow-sm border-gray-300 text-gray-900 dark:text-white bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    <option value="1st Semester" {{ old('semester', $load->semester) == '1st Semester' ? 'selected' : '' }}>1st Semester</option>
+                                    <option value="2nd Semester" {{ old('semester', $load->semester) == '2nd Semester' ? 'selected' : '' }}>2nd Semester</option>
+                                    <option value="Summer" {{ old('semester', $load->semester) == 'Summer' ? 'selected' : '' }}>Summer</option>
+                                </select>
+                                <x-input-error :messages="$errors->get('semester')" class="mt-2" />
+                            </div>
+
+                            <!-- School Year Input -->
+                            <div class="mb-4">
+                                <x-input-label for="school_year" :value="__('School Year')" />
+                                <x-text-input id="school_year" name="school_year" type="text" class="mt-1 block w-full" 
+                                    placeholder="e.g. 2023-2024" value="{{ old('school_year', $load->school_year) }}" required />
+                                <x-input-error :messages="$errors->get('school_year')" class="mt-2" />
+                            </div>
                         </div>
 
-                        <!-- Subject -->
-                        <div class="mb-4">
-                            <x-input-label for="subject_id" :value="__('Subject')" />
-                            <select id="subject_id" name="subject_id" class="mt-1 block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
-                                @foreach ($subjects as $subject)
-                                    <option value="{{ $subject->id }}" {{ old('subject_id', $load->subject_id) == $subject->id ? 'selected' : '' }}>
-                                        {{ $subject->subject_code }} - {{ $subject->subject_name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <x-input-error :messages="$errors->get('subject_id')" class="mt-2" />
-                        </div>
-
-                        <!-- Semester -->
-                        <div class="mb-4">
-                            <x-input-label for="semester" :value="__('Semester')" />
-                            <x-text-input id="semester" class="block mt-1 w-full" type="text" name="semester" :value="$load->semester" required />
-                        </div>
-
-                        <!-- School Year -->
-                        <div class="mb-4">
-                            <x-input-label for="school_year" :value="__('Schoool Year')" />
-                            <x-text-input id="school_year" class="block mt-1 w-full" type="text" name="school_year" :value="$load->school_year" required />
-                        </div>
-
-                        <div class="flex items-center justify-end mt-4">
-                            <x-primary-button class="ml-4">
-                                {{ __('Update') }}
+                        <div class="flex items-center justify-end mt-6 space-x-4">
+                            <x-secondary-button onclick="window.location='{{ route('loads.index') }}'">
+                                {{ __('Cancel') }}
+                            </x-secondary-button>
+                            <x-primary-button>
+                                {{ __('Update Load') }}
                             </x-primary-button>
                         </div>
                     </form>

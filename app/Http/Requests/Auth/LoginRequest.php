@@ -37,41 +37,24 @@ class LoginRequest extends FormRequest
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function authenticate($guard = null)
+    // In your LoginRequest class
+    public function authenticate()
     {
-        $this->ensureIsNotRateLimited();
-
-        // If no guard specified, try both admin and web guards
-        if ($guard === null) {
-            // Try admin guard first
-            if (Auth::guard('admin')->attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-                RateLimiter::clear($this->throttleKey());
-                return 'admin';
-            }
-            
-            // Then try web guard
-            if (Auth::guard('web')->attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-                RateLimiter::clear($this->throttleKey());
-                return 'web';
-            }
-            
-            // If both fail, increment rate limiter and throw exception
-            RateLimiter::hit($this->throttleKey());
-            throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
-            ]);
-        } else {
-            // Use specific guard if provided
-            if (!Auth::guard($guard)->attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-                RateLimiter::hit($this->throttleKey());
-                throw ValidationException::withMessages([
-                    'email' => __('auth.failed'),
-                ]);
-            }
-            
-            RateLimiter::clear($this->throttleKey());
-            return $guard;
+        // Try admin first
+        if (Auth::guard('admin')->attempt($this->only('email', 'password'), $this->filled('remember'))) {
+            return 'admin';
         }
+        
+        // Try regular user
+        if (Auth::guard('web')->attempt($this->only('email', 'password'), $this->filled('remember'))) {
+            return 'web';
+        }
+        
+        RateLimiter::hit($this->throttleKey());
+        
+        throw ValidationException::withMessages([
+            'email' => trans('auth.failed'),
+        ]);
     }
 
     /**

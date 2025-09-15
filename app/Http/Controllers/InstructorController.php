@@ -40,14 +40,39 @@ class InstructorController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'full_name' => 'required|string|max:255',
+            'instructor_id' => 'required|string|max:50|unique:instructors,instructor_id',
+            'firstname' => 'required|string|max:50',
+            'lastname' => 'required|string|max:50',
             'email' => 'required|email|unique:instructors,email',
             'department' => 'required|string|max:100',
+            'address' => 'nullable|string',
+            'contact_number' => 'nullable|string',
+            'gender' => 'required|string',
+            'birthdate' => 'required|date',
         ]);
 
-        Instructor::create($validated);
+        // Create the instructor with all validated fields
+        $instructor = new Instructor();
+        $instructor->instructor_id = $validated['instructor_id'];
+        $instructor->firstname = $validated['firstname'];
+        $instructor->lastname = $validated['lastname'];
+        $instructor->email = $validated['email'];
+        $instructor->department = $validated['department'];
+        $instructor->gender = $validated['gender'];
+        $instructor->birthdate = $validated['birthdate'];
+        
+        // Optional fields
+        if (isset($validated['address'])) {
+            $instructor->address = $validated['address'];
+        }
+        
+        if (isset($validated['contact_number'])) {
+            $instructor->contact_number = $validated['contact_number'];
+        }
+        
+        $instructor->save();
 
-        return redirect()->route('instructors.index')->with('success', 'Instructor added successfully!');
+        return redirect()->route('admin.instructors.index')->with('success', 'Instructor added successfully!');
     }
 
     /**

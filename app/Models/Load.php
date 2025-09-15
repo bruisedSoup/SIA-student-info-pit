@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Load extends Model
 {
+    use HasFactory;
+    //protected $primaryKey = 'instructor_id'; 
+
     protected $fillable = [
         'instructor_id',
         'subject_code',
         'semester',
-        'school_year',
+        'school_year'
     ];
 
     public function instructor()
@@ -22,5 +26,4 @@ class Load extends Model
     {
         return $this->belongsTo(Subject::class, 'subject_code', 'subject_code');
     }
-    
 }

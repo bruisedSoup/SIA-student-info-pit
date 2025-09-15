@@ -3,3 +3,12 @@
 @tailwind utilities;
 @import 'bootstrap';
 @import '@fortawesome/fontawesome-free/css/all.css';
+
+@layer utilities {
+    .bg-dashboard-gradient {
+        background: linear-gradient(135deg, #6fa8dc 0%, #93c5fd 25%, #a5d6a7 50%, #fff59d 100%);
+    }
+    .dark .bg-dashboard-gradient {
+        background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 25%, #166534 50%, #854d0e 100%);
+    }
+}
